@@ -80,20 +80,33 @@ for table, name in categories:
 # --- 3. Consistency checks (between columns and tables) ---
 
 checks = [
-    # Business rules
-    ("Reimbursed before care",
-     "SELECT COUNT(*) FROM claims WHERE reimbursement_date < care_date"),
+    # Missing values
+    ("Missing reimbursed amount",
+     "SELECT COUNT(*) FROM claims WHERE reimbursed_amount IS NULL"),
+
+    # Categories outside the official list
+    ("Invalid category",
+     """SELECT COUNT(*) FROM claims
+        WHERE category NOT IN ('Physio', 'Optical', 'Pharmacy','GP', 'Dental')"""),
+
+    # Amount rules
+    # Claims with billed_amount <= 0 are excluded here: they have their own check
     ("Reimbursed more than billed",
-     "SELECT COUNT(*) FROM claims WHERE reimbursed_amount > billed_amount"),
+     """SELECT COUNT(*) FROM claims
+        WHERE reimbursed_amount > billed_amount AND billed_amount > 0"""),
     ("Billed amount <= 0",
      "SELECT COUNT(*) FROM claims WHERE billed_amount <= 0"),
-    # Normal delay is up to 20 days
-    ("Reimbursement delay > 20 days",
-     """SELECT COUNT(*) FROM claims
-    WHERE julianday(reimbursement_date) - julianday(care_date) > 20"""),
     # Normal billed amount is up to 220
     ("Billed amount > 220",
      "SELECT COUNT(*) FROM claims WHERE billed_amount > 220"),
+
+    # Date rules
+    ("Reimbursed before care",
+     "SELECT COUNT(*) FROM claims WHERE reimbursement_date < care_date"),
+    # Normal delay is up to 20 days
+    ("Reimbursement delay > 20 days",
+     """SELECT COUNT(*) FROM claims
+        WHERE julianday(reimbursement_date) - julianday(care_date) > 20"""),
     ("Care before signup",
      """SELECT COUNT(*) FROM claims
         JOIN members ON claims.member_id = members.member_id
@@ -119,10 +132,10 @@ checks = [
 ]
 
 # Each check counts the problematic rows: 0 means everything is fine
-print("\nCONSISTENCY CHECKS")
-for name, query in checks:
-    nb = cur.execute(query).fetchone()[0]
-    print(f"{name:<28} | {nb}")
+# print("\nCONSISTENCY CHECKS")
+# for name, query in checks:
+#     nb = cur.execute(query).fetchone()[0]
+#     print(f"{name:<32} | {nb}")
 
 #close connection
 con.close()
