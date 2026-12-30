@@ -185,5 +185,17 @@ con.commit()
 # print("Remboursement trop long :", cur.execute(
 #     """SELECT COUNT(*) FROM claims
 #        WHERE julianday(reimbursement_date) - julianday(care_date) > 20""").fetchone())
+
+# rows = cur.execute("""
+#     SELECT category,
+#            COUNT(*),
+#            AVG(billed_amount),
+#            AVG(julianday(reimbursement_date) - julianday(care_date))
+#     FROM claims
+#     GROUP BY category
+# """).fetchall()
+
+# for row in rows:
+#     print(row)
 #close connection
 con.close()
