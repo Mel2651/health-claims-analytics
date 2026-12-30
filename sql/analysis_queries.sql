@@ -16,7 +16,6 @@ FROM claims_clean
 WHERE care_date BETWEEN '2026-01-01' AND '2026-12-31'
 GROUP BY category;
 
-
 --Query 2
 
 SELECT category, round(AVG(julianday(reimbursement_date) - julianday(care_date)),2) AS average_delay_days
@@ -47,3 +46,13 @@ ORDER BY plan_type, rank_in_plan;
 
 
 --Query 5
+--Grouped by reimbursement_date, so January 2027 payments are included
+SELECT reimbursement_months, sum_reimbursed_amount, prev_reimbursement_amount, monthly_change
+FROM (
+    SELECT  strftime('%Y-%m', reimbursement_date) AS reimbursement_months, ROUND(SUM(reimbursed_amount),2) AS sum_reimbursed_amount,
+        LAG (ROUND(SUM(reimbursed_amount),2),1) OVER (ORDER BY strftime('%Y-%m', reimbursement_date)) AS prev_reimbursement_amount, 
+        ROUND(SUM(reimbursed_amount) - LAG(SUM(reimbursed_amount), 1) OVER (ORDER BY strftime('%Y-%m', reimbursement_date)), 2) AS monthly_change
+    FROM claims_clean
+    GROUP BY reimbursement_months
+)
+ORDER BY reimbursement_months;
