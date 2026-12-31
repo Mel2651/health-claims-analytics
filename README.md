@@ -86,11 +86,13 @@ Monthly payments rise from about €2,500-3,000 in the first half of 2026 to a p
 ![Monthly reimbursed amount](images/monthly_trend.png)
 
 *All figures come from synthetic data and illustrate the analysis, not real-world results.*
+
 ## Next steps
 
 On a real dataset, these errors would not be known in advance. With more time, I would:
 
 - **Automate data profiling:** `profile_data.py` is run manually and the thresholds are hard-coded. I would run these checks inside the pipeline (for example with dbt tests or Great Expectations) and derive thresholds from the data distribution.
+- **Add automated tests:** unit tests (for example with pytest) on the quality rules, to check that each type of dirty row is rejected and valid rows are kept, and data tests (dbt or Great Expectations) to check constraints such as unique keys and valid member references.
 - **Orchestrate the pipeline** with Airflow, to schedule runs, retry failed steps and monitor them.
 - **Use a data warehouse** such as Snowflake, to handle larger volumes.
 - **Add dashboards** with Metabase, so non-technical users can explore the results without writing SQL.
